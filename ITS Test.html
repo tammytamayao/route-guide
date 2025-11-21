@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>ITS RGS v0.3</title>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Location Search -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+    <style>
+        body {
+            margin: 0%;
+            font-family: sans-serif;
+        }
+
+        h1 {
+            font-size: 15px;
+            position: absolute;
+            z-index: 1;
+        }
+
+        h2 {
+            padding-top: 5px;
+        }
+
+        .callout {
+            position: fixed;
+            bottom: 35px;
+            right: 1vw;
+            margin-left: 20px;
+            max-width: 200px;
+            z-index: 1;
+        }
+
+        .callout-title {
+            padding: 25px 15px;
+            background: green;
+            font-size: 20px;
+            color: white;
+        }
+
+        .callout-container {
+            padding: 10px;
+            background-color: darkgreen;
+            font-size: 15px;
+            color: white;
+        }
+
+        .closebtn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .closebtn:hover {
+            color: black;
+        }
+
+        .button {
+            border: none;
+            color: white;
+            padding: 10px 17px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button.center-button{
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            color: rgb(32, 140, 52);
+            font-size: 24px;
+            border-width: 0.1px;
+            border-color: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            right: 1vw;
+            bottom: 45vh;
+            position: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 9px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .parent {
+
+            position: absolute;
+            bottom: 0;
+        }
+
+        img.logo {
+            width: 80px;
+            left: 0vw;
+            bottom: 3px;
+            position: fixed;
+            z-index: 1;
+        }
+
+        img.logo:hover {
+            cursor:pointer;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #map {
+            padding-top: 0px;
+            height: 100vh;
+            z-index: 0;
+            position: relative;
+        }
+
+        p.info {
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        .leaflet-top.leaflet-left {
+            width: 100%;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+            /* Let child controls handle clicks */
+        }
+
+        .leaflet-control-geocoder-icon {
+            top: 5px;
+            left: 0;
+            right: 0;
+            display: flex;
+            position: relative;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .leaflet-control-geocoder {
+            width: 95%;
+            min-height: 15px;
+            max-width: 800px;
+            left: -5px;
+            pointer-events: auto;
+            z-index: 1000;
+        }
+
+        .leaflet-bar{
+            height: 40px;
+        }
+
+        .leaflet-control-geocoder-alternatives {
+            top:115%;
+            outline: solid;
+            outline-color: rgba(0,0,0,0.2);
+            outline-width:2px;
+            border-radius:2px;
+            background-color: whitesmoke;
+            background-clip:padding-box;
+            width:100%;
+            position: absolute;
+        }
+
+        .leaflet-control-geocoder-error {
+            top:100%;
+            margin-left: auto;
+            font-size:small;
+            outline: solid;
+            outline-color: rgba(0,0,0,0.2);
+            outline-width:2px;
+            border-radius:2px;
+            background-color: whitesmoke;
+            background-clip:padding-box;
+            width:100%;
+            text-align: center;
+            position: absolute;
+            font-weight:bold;
+        }
+
+        .leaflet-control-geocoder-form{
+            width:90%;
+        }
+
+        .leaflet-control-geocoder input {
+            width: 100%;
+            font-size: 1rem;
+            padding: 5px 5px 5px 2px;
+        }
+
+        .iconMes{
+            filter: drop-shadow(0px 3px 9px rgba(0, 0, 0, 0.5));
+        }
+    </style>
+
+
+</head>
+
+<body>
+
+    <!--For Info-->
+    <div class="callout">
+        <div class="callout-title"><b>Information</b></div>
+        <span style="font-size:30px;" class="closebtn" onclick="this.parentElement.style.display='none';">&times;
+        </span>
+        <div class="callout-container">
+            <p> <b><u>NOTE:</u></b> This is a very early version of the route guidance system. </p>
+            <p> Instructions: Click on two points to find the shortest route. </p>
+        </div>
+    </div>
+    
+    <div class="parent">
+        <!-- Button for zoom out and center route or study area, center current location-->
+        <button class = "center-button" onclick="centerButton()">+</button>
+        <img class="logo" src="E-Asia logo (mark).png" alt="E-Asia Logo" class="clickable-image" onclick="confirmRedirect()">
+    </div>
+
+    <div id="map"></div>
+
+    <!--
+    <div id="info">
+            <h1>Info</h1>
+            <p></p>
+            <button onclick="">Ok</button>  
+        </div>
+    -->
+
+    <!--<h1>ITS Route Guidance System</h1>
+    <h2>Leaflet Routing Verified Roads (TEST)</h2>
+    <p id="info">Click on two points to find the shortest route.</p>
+    
+    -->
+
+    <script src="ITS Test.js"></script>
+    
+</body>
+
+</html>
